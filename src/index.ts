@@ -2,8 +2,8 @@ export class Klotilde {
   static alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
   protected _value: string;
 
-  constructor() {
-    this._value = this.encode()
+  constructor(date?: Date, random?: string) {
+    this._value = this.encode(date, random)
   }
 
   get value(): string {
@@ -14,8 +14,13 @@ export class Klotilde {
     return this._value;
   }
 
-  private encode(): string {
-    const d = new Date();
+  /**
+   * @param date Data a ser codificada
+   * @param random Componente aleatório customizado
+   * @returns String codificada
+   */
+  private encode(date?: Date, random?: string): string {
+    const d = date || new Date();
 
     const pad = (num: number | string, length = 2) => num.toString().padStart(length, '0')
     const year = d.getFullYear().toString();
@@ -24,9 +29,8 @@ export class Klotilde {
     const hours = pad(d.getHours());
     const minutes = pad(d.getMinutes());
     const seconds = pad(d.getSeconds());
-    const miliseconds = pad(d.getMilliseconds(), 6);
-    const rand = pad((Math.random() * 999).toString().split('.')[0]!, 4)
-    // console.log('Rand:', rand);
+    const miliseconds = pad(d.getMilliseconds(), 3);
+    const rand = random ? pad(random, 10) : pad(Math.floor(Math.random() * 10000000000).toString(), 10)
 
 
     const meupa = [year, month, day, hours, minutes, seconds, miliseconds, rand]
@@ -44,7 +48,13 @@ export class Klotilde {
 
   }
 
-  static decode(encoded: string): Date {
+  /**
+   * Faz o decode da string Klotilde para o formato Date
+   * 
+   * @param encoded String Klotilde
+   * @returns Data decodificada
+   */
+  static decode(encoded: string): KlotildeDecoded {
 
 
     // Converter a string base64 de volta para BigInt
@@ -57,8 +67,8 @@ export class Klotilde {
     // Converter BigInt para string e extrair os componentes
     const numStr = num.toString();
 
-    // Remover os últimos 4 dígitos (rand) - desconsiderando conforme solicitado
-    const dateStr = numStr.slice(0, -4);
+    // Remover os últimos 10 dígitos (rand)
+    const dateStr = numStr.slice(0, -10);
 
     // Extrair componentes da data
     // Formato: YYYYMMDDHHmmssμμμμμμ
@@ -68,12 +78,20 @@ export class Klotilde {
     const hours = parseInt(dateStr.slice(8, 10));
     const minutes = parseInt(dateStr.slice(10, 12));
     const seconds = parseInt(dateStr.slice(12, 14));
-    const milliseconds = parseInt(dateStr.slice(14, 20)) / 1000; // Converter para milissegundos
+    const milliseconds = parseInt(dateStr.slice(14, 17)); // Extrair exatamente 3 dígitos de milissegundos
 
     // Criar e retornar o objeto Date
     const date = new Date(year, month, day, hours, minutes, seconds, milliseconds);
 
-    return date;
+    return {
+      date,
+      random: numStr.slice(-10)
+    };
   }
 
+}
+
+export interface KlotildeDecoded {
+  date: Date;
+  random: string;
 }
