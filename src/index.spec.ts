@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'vitest'
-import { Klotilde } from './main.js';
+import { Klotilde } from './index.js';
 
 describe('Klotilde', () => {
   test.each([...Array(10)])('Klotilde', () => {
